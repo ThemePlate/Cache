@@ -33,7 +33,15 @@ Cache::remember( 'unique_key', 'hourly_moment', HOUR_IN_SECONDS );
 
 `<WP_HOME>/?tcs_refresh[]=<key1>&tcs_refresh[]=<key2>`
 
-> _works only when logged-in_
+> _works only for users who can `manage_options`_
+
+Change the capability per key, or return an empty string to turn it off:
+
+```php
+add_filter( 'themeplate_cache_refresh_capability', function( string $capability, string $key ): string {
+    return 'unique_key' === $key ? 'edit_posts' : $capability;
+}, 10, 2 );
+```
 
 ### Cache::remember( $key, $callback, $expiration )
 
