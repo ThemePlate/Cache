@@ -23,7 +23,7 @@
 	<!-- Exclude the Composer Vendor directory. -->
 	<exclude-pattern>vendor</exclude-pattern>
 	<!-- Exclude the Tester Cache directory. -->
-	<exclude-pattern>.cache</exclude-pattern>
+	<exclude-pattern type="relative">^\.cache/*</exclude-pattern>
 	<!-- Exclude the dependencies directory. -->
 	<exclude-pattern>dependencies</exclude-pattern>
 
