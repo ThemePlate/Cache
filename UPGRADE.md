@@ -12,6 +12,14 @@
   `Cache::processor()`.
 - For maintainers only (require-dev): `themeplate/process` `^3` and `themeplate/tester` `^3`.
 
+### Breaking changes
+
+#### `Cache::processor()` report callbacks get a read-only `Report`
+
+The callbacks passed to `report()` on `Cache::processor()` receive a Process `Report`, whose
+`$data`, `$start` and `$end` are now read-only: see
+[Process's upgrade guide](https://github.com/ThemePlate/Process/blob/v3.0.0/UPGRADE.md#report-properties-are-read-only).
+
 ### Behaviour changes
 
 #### A forced refresh needs the `manage_options` capability
@@ -36,5 +44,6 @@
 
 #### `Cache::processor()` uses a new AJAX action name
 
-Cache's background updates answer the new `get_identifier()` value of the `Tasks` it returns: see
+`Cache::processor()` returns a Process `Tasks`, whose `get_identifier()` value changes in 3.0,
+and Cache's background updates answer the new value: see
 [Process's upgrade guide](https://github.com/ThemePlate/Process/blob/v3.0.0/UPGRADE.md#get_identifier-returns-a-new-ajax-action-name).
