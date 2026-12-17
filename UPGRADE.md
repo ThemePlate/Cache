@@ -28,8 +28,8 @@ The callbacks passed to `report()` on `Cache::processor()` receive a Process `Re
 - If not migrated: a fatal `Error`, "Call to undefined method ThemePlate\Cache::<name>()".
   The message shows the method name as called; 2.x escaped it with `esc_html()`.
 - Migrate: call the operation on the manager that `Cache::instance()` returns. A
-  `Cache::__construct()` call, which ran the shared manager's constructor again, has no
-  replacement: remove it.
+  `Cache::__construct()` call, which ran the shared manager's constructor again and so reset
+  its field assignment and dropped its `Tasks`, has no replacement: remove it.
 
   ```php
   // 2.x

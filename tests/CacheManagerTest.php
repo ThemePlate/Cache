@@ -6,6 +6,7 @@
 
 namespace Tests;
 
+use PHPUnit\Framework\MockObject\Rule\InvokedCount;
 use ThemePlate\Cache\CacheManager;
 use ThemePlate\Process\Tasks;
 use WP_UnitTestCase;
@@ -96,10 +97,17 @@ class CacheManagerTest extends WP_UnitTestCase {
 		$this->assertSame( 'third', get_option( $this->getName() ) );
 	}
 
-	public function test_set_tasks_attaches_background_updates_in_place(): void {
+	private function tasks_expecting_add( InvokedCount $count ): Tasks {
 		$tasks = $this->getMockBuilder( Tasks::class )->disableOriginalConstructor()->onlyMethods( array( 'add' ) )->getMock();
 
-		$tasks->expects( self::once() )->method( 'add' )->willReturn( $tasks );
+		$tasks->expects( $count )->method( 'add' )->willReturn( $tasks );
+
+		return $tasks;
+	}
+
+	public function test_set_tasks_attaches_background_updates_in_place(): void {
+		$tasks = $this->tasks_expecting_add( self::once() );
+
 		$this->cache->assign( 'post_1' );
 		$this->cache->remember( $this->getName(), 'date_default_timezone_get', -10 );
 
@@ -116,11 +124,9 @@ class CacheManagerTest extends WP_UnitTestCase {
 	}
 
 	public function test_set_tasks_replaces_the_attached_tasks(): void {
-		$first  = $this->getMockBuilder( Tasks::class )->disableOriginalConstructor()->onlyMethods( array( 'add' ) )->getMock();
-		$second = $this->getMockBuilder( Tasks::class )->disableOriginalConstructor()->onlyMethods( array( 'add' ) )->getMock();
+		$first  = $this->tasks_expecting_add( self::never() );
+		$second = $this->tasks_expecting_add( self::once() );
 
-		$first->expects( self::never() )->method( 'add' );
-		$second->expects( self::once() )->method( 'add' )->willReturn( $second );
 		$this->cache->remember( $this->getName(), 'date_default_timezone_get', -10 );
 
 		$this->cache->set_tasks( $first )->set_tasks( $second );

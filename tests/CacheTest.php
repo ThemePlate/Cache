@@ -53,7 +53,7 @@ class CacheTest extends WP_UnitTestCase {
 			$manager = new ReflectionMethod( CacheManager::class, $name );
 
 			$this->assertTrue( $wrapper->isPublic() && $wrapper->isStatic(), $name );
-			$this->assertSame( $this->describe( $manager ), $this->describe( $wrapper ), $name );
+			$this->assertSame( $this->signature_of( $manager ), $this->signature_of( $wrapper ), $name );
 			$this->assertStringContainsString( '@deprecated 3.0.0', (string) $wrapper->getDocComment(), $name );
 		}
 
@@ -65,7 +65,7 @@ class CacheTest extends WP_UnitTestCase {
 	/**
 	 * @return array<int, mixed>
 	 */
-	private function describe( ReflectionMethod $method ): array {
+	private function signature_of( ReflectionMethod $method ): array {
 		$parameters = array();
 
 		foreach ( $method->getParameters() as $parameter ) {
