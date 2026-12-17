@@ -61,7 +61,10 @@ class FileHandlerTest extends WP_UnitTestCase {
 	}
 
 	public function test_get_with_action_update(): void {
-		$this->assertIsString( $this->handler->get( 'blogdescription', WP_CONTENT_DIR . '/db.php' ) );
+		$path = ABSPATH . 'license.txt';
+
+		$this->assertSame( file_get_contents( $path ), $this->handler->get( 'blogdescription', $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$this->assertSame( filemtime( $path ), $this->storage->get( 'blogdescription', true ) );
 	}
 
 	public function test_set_with_unreadable_content(): void {
