@@ -114,7 +114,7 @@ class Cache {
 	public static function processor( ?Tasks $tasks = null ): ?Tasks {
 
 		if ( ! self::$tasks instanceof Tasks && class_exists( Tasks::class ) ) {
-			self::$tasks = $tasks ?? new Tasks( __CLASS__ );
+			self::$tasks = $tasks ?? new Tasks( self::class );
 
 			self::instance()->set_tasks( self::$tasks );
 		}

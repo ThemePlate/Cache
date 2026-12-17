@@ -12,15 +12,10 @@ use ThemePlate\Process\Tasks;
 
 abstract class AbstractHandler implements HandlerInterface {
 
-	protected AbstractStorage $storage;
-	protected ?Tasks $tasks;
-
-
-	public function __construct( AbstractStorage $storage, ?Tasks $tasks = null ) {
-
-		$this->storage = $storage;
-		$this->tasks   = $tasks;
-
+	public function __construct(
+		protected AbstractStorage $storage,
+		protected ?Tasks $tasks = null,
+	) {
 	}
 
 
@@ -71,7 +66,7 @@ abstract class AbstractHandler implements HandlerInterface {
 			return $this->set( $key, $data );
 		}
 
-		$storage = get_class( $this->storage );
+		$storage = $this->storage::class;
 		$pointer = $this->storage->pointer();
 
 		$this->storage->set( $key, time() + ( $data['expiration'] ?? MINUTE_IN_SECONDS ), true );

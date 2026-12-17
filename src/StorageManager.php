@@ -16,10 +16,10 @@ use ThemePlate\Cache\Storages\UserMetaStorage;
 class StorageManager {
 
 	private string $type;
-	private PostMetaStorage $postmeta;
-	private TermMetaStorage $termmeta;
-	private UserMetaStorage $usermeta;
-	private OptionsStorage $options;
+	private readonly PostMetaStorage $postmeta;
+	private readonly TermMetaStorage $termmeta;
+	private readonly UserMetaStorage $usermeta;
+	private readonly OptionsStorage $options;
 
 
 	public function __construct() {
