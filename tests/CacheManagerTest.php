@@ -96,6 +96,37 @@ class CacheManagerTest extends WP_UnitTestCase {
 		$this->assertSame( 'third', get_option( $this->getName() ) );
 	}
 
+	public function test_set_tasks_attaches_background_updates_in_place(): void {
+		$tasks = $this->getMockBuilder( Tasks::class )->disableOriginalConstructor()->onlyMethods( array( 'add' ) )->getMock();
+
+		$tasks->expects( self::once() )->method( 'add' )->willReturn( $tasks );
+		$this->cache->assign( 'post_1' );
+		$this->cache->remember( $this->getName(), 'date_default_timezone_get', -10 );
+
+		$this->assertSame( $this->cache, $this->cache->set_tasks( $tasks ) );
+		$this->assertSame(
+			array(
+				'type' => 'postmeta',
+				'ID'   => 1,
+			),
+			$this->cache->assignment()
+		);
+		// Expired value is served while the update is queued
+		$this->assertSame( date_default_timezone_get(), $this->cache->remember( $this->getName(), 'date_default_timezone_get', -10 ) );
+	}
+
+	public function test_set_tasks_replaces_the_attached_tasks(): void {
+		$first  = $this->getMockBuilder( Tasks::class )->disableOriginalConstructor()->onlyMethods( array( 'add' ) )->getMock();
+		$second = $this->getMockBuilder( Tasks::class )->disableOriginalConstructor()->onlyMethods( array( 'add' ) )->getMock();
+
+		$first->expects( self::never() )->method( 'add' );
+		$second->expects( self::once() )->method( 'add' )->willReturn( $second );
+		$this->cache->remember( $this->getName(), 'date_default_timezone_get', -10 );
+
+		$this->cache->set_tasks( $first )->set_tasks( $second );
+		$this->cache->remember( $this->getName(), 'date_default_timezone_get', -10 );
+	}
+
 	public function test_forget_unknown(): void {
 		$value = $this->cache->forget( 'unknown' );
 

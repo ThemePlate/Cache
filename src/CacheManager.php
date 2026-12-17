@@ -27,6 +27,18 @@ class CacheManager {
 
 
 	/**
+	 * @phpstan-impure
+	 */
+	public function set_tasks( Tasks $tasks ): CacheManager {
+
+		$this->tasks = $tasks;
+
+		return $this;
+
+	}
+
+
+	/**
 	 * @return mixed
 	 */
 	public function remember( string $key, callable $callback, int $expiration = 0 ) {
