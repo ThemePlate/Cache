@@ -6,6 +6,7 @@
 
 namespace Tests;
 
+use PHPUnit\Framework\MockObject\Rule\InvokedCount;
 use ThemePlate\Cache\CacheManager;
 use ThemePlate\Process\Tasks;
 use WP_UnitTestCase;
@@ -94,6 +95,42 @@ class CacheManagerTest extends WP_UnitTestCase {
 		// New value saved in background, yet still serving cached
 		$this->assertSame( 'first', $value );
 		$this->assertSame( 'third', get_option( $this->getName() ) );
+	}
+
+	private function tasks_expecting_add( InvokedCount $count ): Tasks {
+		$tasks = $this->getMockBuilder( Tasks::class )->disableOriginalConstructor()->onlyMethods( array( 'add' ) )->getMock();
+
+		$tasks->expects( $count )->method( 'add' )->willReturn( $tasks );
+
+		return $tasks;
+	}
+
+	public function test_set_tasks_attaches_background_updates_in_place(): void {
+		$tasks = $this->tasks_expecting_add( self::once() );
+
+		$this->cache->assign( 'post_1' );
+		$this->cache->remember( $this->getName(), 'date_default_timezone_get', -10 );
+
+		$this->assertSame( $this->cache, $this->cache->set_tasks( $tasks ) );
+		$this->assertSame(
+			array(
+				'type' => 'postmeta',
+				'ID'   => 1,
+			),
+			$this->cache->assignment()
+		);
+		// Expired value is served while the update is queued
+		$this->assertSame( date_default_timezone_get(), $this->cache->remember( $this->getName(), 'date_default_timezone_get', -10 ) );
+	}
+
+	public function test_set_tasks_replaces_the_attached_tasks(): void {
+		$first  = $this->tasks_expecting_add( self::never() );
+		$second = $this->tasks_expecting_add( self::once() );
+
+		$this->cache->remember( $this->getName(), 'date_default_timezone_get', -10 );
+
+		$this->cache->set_tasks( $first )->set_tasks( $second );
+		$this->cache->remember( $this->getName(), 'date_default_timezone_get', -10 );
 	}
 
 	public function test_forget_unknown(): void {

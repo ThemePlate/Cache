@@ -20,6 +20,23 @@ The callbacks passed to `report()` on `Cache::processor()` receive a Process `Re
 `$data`, `$start` and `$end` are now read-only: see
 [Process's upgrade guide](https://github.com/ThemePlate/Process/blob/v3.0.0/UPGRADE.md#report-properties-are-read-only).
 
+#### `Cache::__callStatic()` is removed
+
+- Affects: code that calls `Cache::__callStatic()` directly.
+- If not migrated: a fatal `Error`, "Call to undefined method
+  ThemePlate\Cache::__callStatic()". The static methods `Cache` declares are `remember()`,
+  `forget()`, `file()`, `assign()`, `reset()`, `assignment()`, `processor()` and
+  `instance()`. Any other static call still fails as in 2.x, now with PHP's own message,
+  which shows the method name as called; 2.x escaped it with `esc_html()`.
+- Migrate: call the operation on the manager that `Cache::instance()` returns.
+
+  ```php
+  // 2.x
+  Cache::__callStatic( 'remember', array( 'unique_key', $callback ) );
+  // 3.0
+  Cache::instance()->remember( 'unique_key', $callback );
+  ```
+
 ### Behaviour changes
 
 #### A forced refresh needs the `manage_options` capability
@@ -47,3 +64,53 @@ The callbacks passed to `report()` on `Cache::processor()` receive a Process `Re
 `Cache::processor()` returns a Process `Tasks`, whose `get_identifier()` value changes in 3.0,
 and Cache's background updates answer the new value: see
 [Process's upgrade guide](https://github.com/ThemePlate/Process/blob/v3.0.0/UPGRADE.md#get_identifier-returns-a-new-ajax-action-name).
+
+#### `Cache::processor()` takes effect after other `Cache` calls
+
+- Affects: sites that call `Cache::processor()` after another `Cache` call in the same
+  request, as the README example does.
+- If not migrated: nothing fails. An expired `remember()` value or a changed `file()` is
+  now updated in the background through the `Tasks` that `processor()` returns, and the
+  stored value is served until that update runs. In 2.x, `processor()` was ignored once
+  another `Cache` call had run, and the value was updated during the request that read it.
+- Migrate: no code change. To keep updating during the request, remove the
+  `Cache::processor()` call.
+
+### Deprecations
+
+#### `Cache` static operations
+
+- Affects: callers of `Cache::remember()`, `forget()`, `file()`, `assign()`, `reset()` and
+  `assignment()`.
+- If not migrated: nothing fails. These calls keep working through 3.x and are removed in
+  4.0. Their docblocks mark them `@deprecated` for IDEs and static analysis.
+- Migrate: call the same operation, with the same arguments, on `Cache::instance()`. It
+  returns the manager the static calls use, so migrated and unmigrated code share one
+  field assignment and can move over one call at a time.
+
+  ```php
+  // 2.x
+  Cache::remember( 'unique_key', $callback, MINUTE_IN_SECONDS );
+  // 3.0
+  Cache::instance()->remember( 'unique_key', $callback, MINUTE_IN_SECONDS );
+  ```
+
+#### `Cache::processor()`
+
+- Affects: callers of `Cache::processor()`.
+- If not migrated: nothing fails. The call keeps working through 3.x and is removed in 4.0.
+  Its docblock marks it `@deprecated` for IDEs and static analysis.
+- Migrate: attach a `Tasks` to the default manager with `set_tasks()`, which returns the
+  manager. Keep the identifier `ThemePlate\Cache`: a different identifier creates a
+  separate cron hook, AJAX action and queue.
+
+  ```php
+  // 2.x
+  $tasks = Cache::processor();
+  // 3.0
+  $tasks = new Tasks( 'ThemePlate\Cache' );
+  Cache::instance()->set_tasks( $tasks );
+  ```
+
+  While any code still calls `Cache::processor()`, its first call replaces a `Tasks`
+  attached earlier in the request this way.

@@ -9,41 +9,98 @@
 
 namespace ThemePlate;
 
-use Error;
 use ThemePlate\Cache\CacheManager;
 use ThemePlate\Process\Tasks;
 
-/**
- * @method static false|mixed remember( string $key, callable $callback, int $expiration = 0 )
- * @method static mixed|null forget( string $key, $default = null )
- * @method static false|string file( string $key, string $path )
- * @method static CacheManager assign( $field )
- * @method static CacheManager reset()
- */
 class Cache {
 
 	private static ?CacheManager $manager = null;
 	private static ?Tasks $tasks          = null;
 
+
+	public static function instance(): CacheManager {
+
+		if ( ! self::$manager instanceof CacheManager ) {
+			self::$manager = new CacheManager();
+		}
+
+		return self::$manager;
+
+	}
+
+
 	/**
-	 * @param mixed[] $arguments
+	 * @deprecated 3.0.0 Use `Cache::instance()->remember()`.
 	 *
 	 * @return mixed
 	 */
-	public static function __callStatic( string $name, array $arguments ) {
+	public static function remember( string $key, callable $callback, int $expiration = 0 ) {
 
-		if ( ! self::$manager instanceof CacheManager ) {
-			self::$manager = new CacheManager( self::$tasks );
-		}
+		return self::instance()->remember( $key, $callback, $expiration );
 
-		if ( method_exists( self::$manager, $name ) ) {
-			/** @var callable $callback */
-			$callback = array( self::$manager, $name );
+	}
 
-			return call_user_func_array( $callback, $arguments );
-		}
 
-		throw new Error( 'Call to undefined method ' . __CLASS__ . '::' . esc_html( $name ) . '()' );
+	/**
+	 * @deprecated 3.0.0 Use `Cache::instance()->forget()`.
+	 *
+	 * @param mixed $default_value
+	 *
+	 * @return mixed
+	 */
+	public static function forget( string $key, $default_value = null ) {
+
+		return self::instance()->forget( $key, $default_value );
+
+	}
+
+
+	/**
+	 * @deprecated 3.0.0 Use `Cache::instance()->file()`.
+	 *
+	 * @return false|string
+	 */
+	public static function file( string $key, string $path ) {
+
+		return self::instance()->file( $key, $path );
+
+	}
+
+
+	/**
+	 * @deprecated 3.0.0 Use `Cache::instance()->assign()`.
+	 *
+	 * @param int|string $field
+	 *
+	 * @phpstan-impure
+	 */
+	public static function assign( $field ): CacheManager {
+
+		return self::instance()->assign( $field );
+
+	}
+
+
+	/**
+	 * @deprecated 3.0.0 Use `Cache::instance()->reset()`.
+	 *
+	 * @phpstan-impure
+	 */
+	public static function reset(): CacheManager {
+
+		return self::instance()->reset();
+
+	}
+
+
+	/**
+	 * @deprecated 3.0.0 Use `Cache::instance()->assignment()`.
+	 *
+	 * @return array{type: string, ID: int}
+	 */
+	public static function assignment(): array {
+
+		return self::instance()->assignment();
 
 	}
 
@@ -51,11 +108,15 @@ class Cache {
 	/**
 	 * Support for soft-expiration; `Cache::remember`* and `Cache::file` updates in the background
 	 * >\**Except for using anonymous function as callback (closure)*
+	 *
+	 * @deprecated 3.0.0 Use `Cache::instance()->set_tasks( new Tasks( 'ThemePlate\Cache' ) )`.
 	 */
 	public static function processor( ?Tasks $tasks = null ): ?Tasks {
 
 		if ( ! self::$tasks instanceof Tasks && class_exists( Tasks::class ) ) {
 			self::$tasks = $tasks ?? new Tasks( __CLASS__ );
+
+			self::instance()->set_tasks( self::$tasks );
 		}
 
 		return self::$tasks;
