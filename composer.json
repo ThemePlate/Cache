@@ -11,9 +11,6 @@
 	"minimum-stability": "dev",
 	"prefer-stable": true,
 	"config": {
-		"platform": {
-			"php": "7.4"
-		},
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true,
 			"phpstan/extension-installer": true
@@ -31,14 +28,19 @@
 		"test:integration": "themeplate test --type integration"
 	},
 	"require": {
-		"php": "^7.4|^8.2"
+		"php": "^8.2"
 	},
 	"require-dev": {
-		"themeplate/process": "^2.6",
-		"themeplate/tester": "^2.2"
+		"themeplate/process": "^3",
+		"themeplate/tester": "^3"
 	},
 	"suggest": {
-		"themeplate/process": "^2.6"
+		"themeplate/process": "^3"
+	},
+	"extra": {
+		"branch-alias": {
+			"dev-main": "3.x-dev"
+		}
 	},
 	"autoload": {
 		"psr-4": {
