@@ -43,6 +43,14 @@ class CacheTest extends WP_UnitTestCase {
 		Cache::force( 'test', 'time' );
 	}
 
+	public function test_throws_an_error_if_calling_the_removed_magic_method(): void {
+		$this->expectException( Error::class );
+		$this->expectExceptionMessage( 'Call to undefined method ' . Cache::class . '::__callStatic()' );
+
+		// @phpstan-ignore-next-line
+		Cache::__callStatic( 'remember', array( 'test', 'time' ) );
+	}
+
 	public function test_static_calls_are_declared_methods_matching_the_manager(): void {
 		$facade = new ReflectionClass( Cache::class );
 
@@ -104,6 +112,23 @@ class CacheTest extends WP_UnitTestCase {
 
 		$this->assertSame( $tasks, Cache::processor( $tasks ) );
 		$this->remember_expired();
+	}
+
+	public function test_processor_reaches_file_updates_after_other_static_calls(): void {
+		$path = (string) wp_tempnam( $this->getName() );
+
+		file_put_contents( $path, 'first' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		Cache::instance()->file( $this->getName(), $path );
+
+		$tasks = $this->tasks_expecting_add( self::once() );
+
+		Cache::processor( $tasks );
+		file_put_contents( $path, 'second' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		touch( $path, time() + 10 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch
+		clearstatcache();
+
+		$this->assertSame( 'first', Cache::instance()->file( $this->getName(), $path ) );
+		unlink( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 	}
 
 	public function test_processor_keeps_the_first_tasks(): void {

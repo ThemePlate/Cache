@@ -20,16 +20,15 @@ The callbacks passed to `report()` on `Cache::processor()` receive a Process `Re
 `$data`, `$start` and `$end` are now read-only: see
 [Process's upgrade guide](https://github.com/ThemePlate/Process/blob/v3.0.0/UPGRADE.md#report-properties-are-read-only).
 
-#### `Cache` no longer forwards other static calls
+#### `Cache::__callStatic()` is removed
 
-- Affects: code that calls `Cache::__callStatic()` directly, or calls any static method on
-  `Cache` other than `remember()`, `forget()`, `file()`, `assign()`, `reset()`,
-  `assignment()`, `processor()` and `instance()`, such as `Cache::__construct()`.
-- If not migrated: a fatal `Error`, "Call to undefined method ThemePlate\Cache::<name>()".
-  The message shows the method name as called; 2.x escaped it with `esc_html()`.
-- Migrate: call the operation on the manager that `Cache::instance()` returns. A
-  `Cache::__construct()` call, which ran the shared manager's constructor again and so reset
-  its field assignment and dropped its `Tasks`, has no replacement: remove it.
+- Affects: code that calls `Cache::__callStatic()` directly.
+- If not migrated: a fatal `Error`, "Call to undefined method
+  ThemePlate\Cache::__callStatic()". The static methods `Cache` declares are `remember()`,
+  `forget()`, `file()`, `assign()`, `reset()`, `assignment()`, `processor()` and
+  `instance()`. Any other static call still fails as in 2.x, now with PHP's own message,
+  which shows the method name as called; 2.x escaped it with `esc_html()`.
+- Migrate: call the operation on the manager that `Cache::instance()` returns.
 
   ```php
   // 2.x
