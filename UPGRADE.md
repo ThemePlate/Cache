@@ -36,7 +36,5 @@
 
 #### `Cache::processor()` uses a new AJAX action name
 
-The `Tasks` that `Cache::processor()` returns has a new `get_identifier()` value, so Cache's
-background updates use a new AJAX action. See
-[`get_identifier()` returns a new AJAX action name](https://github.com/ThemePlate/Process/blob/v3.0.0/UPGRADE.md#get_identifier-returns-a-new-ajax-action-name)
-in Process's upgrade guide.
+Cache's background updates answer the new `get_identifier()` value of the `Tasks` it returns: see
+[Process's upgrade guide](https://github.com/ThemePlate/Process/blob/v3.0.0/UPGRADE.md#get_identifier-returns-a-new-ajax-action-name).
