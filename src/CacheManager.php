@@ -13,7 +13,7 @@ use ThemePlate\Process\Tasks;
 
 class CacheManager {
 
-	private StorageManager $storage;
+	private readonly StorageManager $storage;
 	private ?Tasks $tasks;
 	private string $last_field;
 

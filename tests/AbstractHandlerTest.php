@@ -37,7 +37,7 @@ class AbstractHandlerTest extends WP_UnitTestCase {
 				return $value;
 			}
 		};
-		$updated = $handler::update( get_class( $storage ), 0, 'random_wanted_key', array() );
+		$updated = $handler::update( $storage::class, 0, 'random_wanted_key', array() );
 
 		$this->assertTrue( in_array( $updated, self::RANDOM_VALUES, true ) );
 		$this->assertSame( get_option( 'random_wanted_key' ), $updated );

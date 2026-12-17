@@ -161,7 +161,7 @@ class CacheTest extends WP_UnitTestCase {
 		$tasks = Cache::processor();
 
 		$this->assertInstanceOf( Tasks::class, $tasks );
-		$this->assertSame( ( new Tasks( 'ThemePlate\Cache' ) )->get_identifier(), $tasks->get_identifier() );
+		$this->assertSame( ( new Tasks( \ThemePlate\Cache::class ) )->get_identifier(), $tasks->get_identifier() );
 	}
 
 	public function test_instance_is_the_manager_behind_static_calls(): void {

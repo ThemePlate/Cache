@@ -17,7 +17,7 @@ class CacheManagerTest extends WP_UnitTestCase {
 	private array $default;
 
 	protected function setUp(): void {
-		if ( 0 === strpos( $this->getName(), 'test_with_tasks_remember' ) ) {
+		if ( str_starts_with( $this->getName(), 'test_with_tasks_remember' ) ) {
 			$tasks = $this->getMockBuilder( Tasks::class )->disableOriginalConstructor()->setMethods( array( 'add' ) )->getMock();
 
 			$tasks->expects( self::atMost( 2 ) )->method( 'add' )->willReturnCallback(
